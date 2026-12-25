@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { supabase } from "@/lib/supabase";
+import { sendLineMessage } from "@/lib/line";
 
 export async function addSchedule(
   name: string,
@@ -36,4 +37,7 @@ export async function deleteSchedule(id: number) {
   }
 
   revalidatePath("/");
+}
+export async function sendTestNotification() {
+  await sendLineMessage("🗑️ ゴミの日リマインダーのテスト通知です！");
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
-import { deleteSchedule } from "@/app/actions";
+import { deleteSchedule, sendTestNotification } from "@/app/actions";
+
 import { ScheduleForm } from "@/app/components/ScheduleForm";
 
 const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -67,6 +68,15 @@ export default function Home() {
             登録したゴミの日の前日夜にLINEへ通知が届きます。
           </p>
         </header>
+        {/* <header> のすぐ下などに追加 */}
+        <form action={sendTestNotification}>
+          <button
+            type="submit"
+            className="rounded-lg bg-[#06C755] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            LINEにテスト通知を送る
+          </button>
+        </form>
 
         <ScheduleForm />
 
