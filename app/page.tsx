@@ -65,7 +65,7 @@ export default function Home() {
             ゴミの日リマインダー設定
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            登録したゴミの日の前日夜にLINEへ通知が届きます。
+            登録したゴミの日の前日夜20:00(日本時間)にLINEへ通知が届きます。
           </p>
         </header>
         <ScheduleForm />
