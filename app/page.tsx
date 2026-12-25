@@ -1,69 +1,88 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { supabase } from "@/lib/supabase";
+import { deleteSchedule } from "@/app/actions";
+import { ScheduleForm } from "@/app/components/ScheduleForm";
+
+const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+const formatWeeks = (targetWeeks: number[]) => {
+  if (targetWeeks.length === 5) return "毎週";
+  return `第${targetWeeks.join("・")}`;
+};
+
+async function ScheduleList() {
+  const { data: schedules, error } = await supabase
+    .from("garbage_schedules")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("取得エラー:", error.message, error.code, error.details);
+  }
+
+  if (!schedules || schedules.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+        まだ登録がありません
+      </p>
+    );
+  }
+
+  return (
+    <ul className="space-y-2.5">
+      {schedules.map((item) => (
+        <li
+          key={item.id}
+          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+        >
+          <div>
+            <p className="font-semibold text-slate-800">{item.name}</p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {formatWeeks(item.weeks)} {DAYS[item.day_of_week]}曜日
+            </p>
+          </div>
+          <form action={deleteSchedule.bind(null, item.id)}>
+            <button
+              type="submit"
+              className="rounded-md px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+            >
+              削除
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="min-h-screen bg-slate-50 py-10 px-4 text-slate-800">
+      <div className="mx-auto max-w-xl space-y-8">
+        <header>
+          <h1 className="text-2xl font-bold tracking-tight">
+            ゴミの日リマインダー設定
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-1 text-sm text-slate-500">
+            登録したゴミの日の前日夜にLINEへ通知が届きます。
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        </header>
+
+        <ScheduleForm />
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">登録済みのスケジュール</h2>
+          <Suspense
+            fallback={
+              <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">
+                読み込み中...
+              </p>
+            }
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <ScheduleList />
+          </Suspense>
+        </section>
+      </div>
+    </main>
   );
 }
